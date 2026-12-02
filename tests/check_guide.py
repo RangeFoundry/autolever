@@ -380,6 +380,28 @@ with sync_playwright() as p:
     page.set_viewport_size({'width':1024,'height':768})
     go('wiring/#wiring='+first);ready()  # noqa: E702
     assert page.locator('.ag-board-canvas').evaluate('e=>e.clientHeight')>=300,'board too small at 1024x768'
+    # Tab from the step tabs follows the DOM order at every width: Fullscreen and the zoom buttons, the Show menu, the board and its connections, the connection panel, Previous and Next. On a phone that is the drawn order and no stop hides behind the sticky Previous/Next bar; on a desktop the board is drawn left of the toolbar but reached after it.
+    focused="""()=>{const e=document.activeElement;
+    if(e.closest('.ag-board-controls'))return e.dataset.action;
+    return [['show','.ag-board-toolbar label'],['board','.ag-full-board'],['panel','.ag-connection-detail'],['navigation','.ag-wire-navigation']].find(([,s])=>e.closest(s))?.[0]??e.outerHTML.slice(0,60)}"""
+    below_bar="document.activeElement.getBoundingClientRect().bottom-document.querySelector('.ag-wire-navigation').getBoundingClientRect().top"
+    for width in [390,1440]:
+        page.set_viewport_size({'width':width,'height':844})
+        go('wiring/#wiring='+first);ready()  # noqa: E702
+        page.locator('.ag-steps button').last.focus()
+        order=[]
+        for _ in range(200):
+            page.keyboard.press('Tab')
+            name=page.evaluate(focused)
+            if order[-1:]!=[name]:
+                order.append(name)
+            if name=='navigation':
+                break
+            if width==390:
+                assert page.evaluate(below_bar)<=0,('behind the Previous/Next bar',name)
+        assert order==['fullscreen','zoom-out','zoom-fit','zoom-in','show','board','panel','navigation'],(width,order)
+        if width==1440:
+            assert page.evaluate("document.querySelector('.ag-full-board').getBoundingClientRect().right<=document.querySelector('.ag-board-toolbar').getBoundingClientRect().left"),'board not left of the toolbar'
     # Print on A4 (718 px between 10 mm margins), also from the dark scheme: the boards fit the width BuildGuide prints them at (700 px), the controls and counters are hidden and the text is dark on white paper.
     page=open_page(viewport={'width':718,'height':1123},color_scheme='dark')
     page.emulate_media(media='print')
@@ -441,4 +463,4 @@ with sync_playwright() as p:
     assert 'This guide needs JavaScript.' in fallback.content()
     browser.close()
     wires=[w for s in wiring for w in s['connections']]
-    print(f"PASS: five Markdown pages with BuildGuide components; {len(wires)} connections ({sum(w['color']=='DIODE' for w in wires)} diodes), {len(tubing)} tubing steps, grouped BOM with 3D printed parts, safety admonition on every page (full on introduction and BOM, short with link on wiring and tubing); matching layouts, zoom, fullscreen, scrolling, persistence, CSV and mobile; pinch zoom, one-finger pan and hand-over to the page at 390 and 820 px; no sideways scroll at 390 px and 44 px tap targets in the header, footer, home buttons, card links and progress buttons; link preview meta and card on every page; self-hosted search at 390 and 1440 px in light and dark; no JS errors, missing assets or third-party requests.")
+    print(f"PASS: five Markdown pages with BuildGuide components; {len(wires)} connections ({sum(w['color']=='DIODE' for w in wires)} diodes), {len(tubing)} tubing steps, grouped BOM with 3D printed parts, safety admonition on every page (full on introduction and BOM, short with link on wiring and tubing); matching layouts, zoom, fullscreen, scrolling, persistence, CSV and mobile; board Tab order at 390 and 1440 px; pinch zoom, one-finger pan and hand-over to the page at 390 and 820 px; no sideways scroll at 390 px and 44 px tap targets in the header, footer, home buttons, card links and progress buttons; link preview meta and card on every page; self-hosted search at 390 and 1440 px in light and dark; no JS errors, missing assets or third-party requests.")

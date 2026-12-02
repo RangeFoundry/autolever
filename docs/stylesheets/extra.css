@@ -666,33 +666,23 @@ button:focus-visible {
     flex-direction: column;
   }
 
-  .ag-guide:not(.ag-expanded) .ag-work > * {
-    order: 3;
-  }
-
-  .ag-guide:not(.ag-expanded) .ag-work-heading {
-    order: 0;
-  }
-
   .ag-guide:not(.ag-expanded) .ag-board-toolbar {
-    order: 1;
     margin: 8px 0;
     flex-direction: column;
     align-items: stretch;
   }
 
-  .ag-guide:not(.ag-expanded) .ag-full-board {
-    order: 2;
-  }
-
   .ag-guide:not(.ag-expanded) .ag-board-controls {
-    order: -1;
     flex-wrap: wrap;
   }
 
   .ag-guide:not(.ag-expanded) .ag-board-controls .ag-fullscreen-button {
-    order: -1;
     flex: 1 0 100%;
+  }
+
+  /* A control scrolled into view on focus stops above the sticky Previous/Next bar (56 px) and keeps its 4 px focus ring clear of it */
+  .ag-guide .ag-work * {
+    scroll-margin-bottom: 60px;
   }
 
   /* 44 px touch targets for every button and the scope menu, the board controls 44 x 44 (the tick boxes stay at 24 px) */
