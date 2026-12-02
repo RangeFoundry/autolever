@@ -1,0 +1,124 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions: {}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+      # pytest and pytest-cov from the hash-locked requirements-dev.txt; the floor is fail_under in pyproject.toml
+      - run: '.venv/bin/pip install --only-binary :all: --require-hashes -r requirements-dev.txt'
+      # tests/test_cad.py renders cad/*.scad and skips itself without OpenSCAD
+      # install steps are time-boxed (3 minutes per attempt, one retry): a stalled mirror must not run into the job timeout
+      # the apt wrapper runs as root so that timeout can SIGKILL apt-get itself; an unprivileged timeout could only kill sudo
+      - timeout-minutes: 7
+        run: sudo .github/scripts/retry-once.sh 180 sh -c 'apt-get update && apt-get install -y --no-install-recommends openscad'
+      - run: .venv/bin/pytest --cov --cov-report=term-missing --cov-report=xml:coverage.xml
+      # data/buildguide.json is committed: it must match data/*.yaml
+      - run: .venv/bin/python main.py && git diff --exit-code data/buildguide.json
+      - run: .venv/bin/mkdocs build --strict -d /tmp/www/autolever
+      - timeout-minutes: 7
+        run: .github/scripts/retry-once.sh 180 .venv/bin/playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server -d /tmp/www 8000 &
+          .venv/bin/python tests/check_guide.py http://127.0.0.1:8000/autolever
+  # ruff and basedpyright from the hash-locked requirements-dev.txt. Rules are in pyproject.toml, the basedpyright
+  # baseline in .basedpyright/baseline.json, the ruff baseline as noqa comments.
+  lint-python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # the version requirements-dev.txt was compiled with
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: python -m venv .venv
+      - run: '.venv/bin/pip install --only-binary :all: --require-hashes -r requirements-dev.txt'
+      # basedpyright needs the project's dependencies to resolve imports; same install as the check job
+      - run: .venv/bin/pip install -r requirements.txt
+      - run: .venv/bin/ruff check .
+      - run: .venv/bin/basedpyright --pythonpath .venv/bin/python
+  # PlatformIO from the hash-locked requirements-pio.txt; the ESP32 platform, toolchain and libraries are pinned in
+  # firmware/platformio.ini and downloaded by the first run, so the cache key follows that file
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # the version requirements-pio.txt was compiled for
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: python -m venv .venv
+      - run: '.venv/bin/pip install --only-binary :all: --require-hashes -r requirements-pio.txt'
+      # .pio-core holds the platform and toolchain, firmware/.pio/libdeps the lib_deps of each environment
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .pio-core
+            firmware/.pio/libdeps
+          key: pio-${{ hashFiles('firmware/platformio.ini') }}
+      - run: ../.venv/bin/pio run -e stamplc -e bench
+        working-directory: firmware
+        env:
+          PLATFORMIO_CORE_DIR: ${{ github.workspace }}/.pio-core
+  # builds the dev container image: its Playwright is the pin of requirements.in, so a breaking update fails here
+  devcontainer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -f .devcontainer/Dockerfile .
+  workflows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" -w /repo docker.io/rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          # bumped by hand like the actionlint image above: Dependabot updates the action, not this version
+          version: 1.31.1
+          advanced-security: false
+  dependency-review:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          fail-on-scopes: runtime, development, unknown

@@ -1,0 +1,37 @@
+version = 1
+
+# Everything else: the code, firmware, tests, site templates, styles and scripts, and the documentation and site text (LICENSE).
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 the RangeFoundry contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Firmware: linking with the binary-only Espressif Wi-Fi and PHY libraries is permitted.
+[[annotations]]
+path = "firmware/**"
+SPDX-FileCopyrightText = "2026 the RangeFoundry contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later WITH LicenseRef-Espressif-WiFi-PHY-exception"
+
+# Names and logos: no open license (LICENSES/LicenseRef-Brand.txt).
+[[annotations]]
+path = ["docs/assets/autolever*.svg", "docs/assets/favicon.svg", "docs/assets/social-card.png"]
+SPDX-FileCopyrightText = "2026 the RangeFoundry contributors"
+SPDX-License-Identifier = "LicenseRef-Brand"
+
+# Hardware: the CAD sources and their renders.
+[[annotations]]
+path = ["cad/**", "docs/assets/boxes/**"]
+SPDX-FileCopyrightText = "2026 the RangeFoundry contributors"
+SPDX-License-Identifier = "CERN-OHL-S-2.0"
+
+# Data: the guide, BOM and wiring data and the guide file built from them.
+[[annotations]]
+path = "data/**"
+SPDX-FileCopyrightText = "2026 the RangeFoundry contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# Vendored BuildGuide MkDocs plugin, the released 0.1.6 wheel (its license beside it; components bundled inside the wheel carry their own license files).
+[[annotations]]
+path = "vendor/**"
+SPDX-FileCopyrightText = "2026 BuildGuide contributors"
+SPDX-License-Identifier = "MIT"
