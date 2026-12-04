@@ -1,7 +1,7 @@
 ## Commands
 
 - Install (Python 3.12 or later): `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`, then the hash-locked dev tools `.venv/bin/pip install --only-binary :all: --require-hashes -r requirements-dev.txt`. Firmware tools: the same with `requirements-pio.txt`.
-- Tests: `.venv/bin/pytest --cov` (coverage floor `fail_under` in `pyproject.toml`; `tests/test_cad.py` needs OpenSCAD and skips itself without it). Built site: serve the `mkdocs build` output and run `.venv/bin/python tests/check_guide.py <url>` (Playwright Chromium).
+- Tests: `.venv/bin/pytest --cov` (coverage floor `fail_under` in `pyproject.toml`; `tests/test_cad.py` needs OpenSCAD and skips itself without it). Built site: build it under `/autolever/` (`.venv/bin/mkdocs build --strict -d /tmp/www/autolever`), serve `/tmp/www` on port 8000 and run `.venv/bin/python tests/check_guide.py http://127.0.0.1:8000/autolever` (Playwright Chromium), as the `check` job of `.github/workflows/ci.yml` does.
 - Lint and types: `.venv/bin/ruff check .`, `.venv/bin/basedpyright --pythonpath .venv/bin/python`.
 - Guide data: `.venv/bin/python main.py` regenerates `data/buildguide.json` from `data/*.yaml`; commit both.
 - Site: `.venv/bin/mkdocs build --strict`; preview with `.venv/bin/mkdocs serve`.
