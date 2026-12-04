@@ -7,7 +7,7 @@
 - Site: `.venv/bin/mkdocs build --strict`; preview with `.venv/bin/mkdocs serve`.
 - Firmware: `../.venv/bin/pio run -e stamplc -e bench` in `firmware/`.
 - Workflows: actionlint and zizmor, as the `workflows` job of `.github/workflows/ci.yml` runs them.
-- Changed-files check, the local form of the CI jobs `check` and `lint-python`: `.venv/bin/ruff check . && .venv/bin/basedpyright --pythonpath .venv/bin/python && .venv/bin/pytest --cov && .venv/bin/python main.py && git diff --exit-code data/buildguide.json && .venv/bin/mkdocs build --strict`; add the firmware build when `firmware/` changed.
+- Changed-files check, the local form of the CI jobs `check` and `lint-python`: `.venv/bin/ruff check . && .venv/bin/basedpyright --pythonpath .venv/bin/python && .venv/bin/pytest --cov && .venv/bin/python main.py && git diff --exit-code HEAD -- data/buildguide.json && .venv/bin/mkdocs build --strict`; add the firmware build when `firmware/` changed.
 - Every push to `main` deploys the build guide site (`.github/workflows/pages.yml`, no path filter): that deploy is part of a normal reviewed merge.
 - Never run `pio run -t upload`: it flashes a connected controller ([flashing steps](docs/index.md)).
 
