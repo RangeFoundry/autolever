@@ -3,6 +3,6 @@ mkdocs-material==9.8.2
 # a plain path: the pip of Ubuntu 24.04's python3 rejects "name @ file:<relative path>"; the sha256 is in requirements.txt
 ./vendor/mkdocs_buildguide-0.1.6-py3-none-any.whl
 pyyaml==6.0.4
-playwright==1.65.2
+playwright==1.65.3
 # referencing needs it below Python 3.13: the CI runner installs on 3.12, the lock is compiled on 3.13
 typing-extensions==4.16.0
