@@ -1,7 +1,7 @@
 {
   "name": "AutoLever",
   "build": { "dockerfile": "Dockerfile", "context": ".." },
-  "runArgs": ["--userns=keep-id"],
+  "runArgs": ["--userns=keep-id", "--ulimit=core=0"],
   "remoteUser": "vscode",
   "updateRemoteUserUID": false,
   "forwardPorts": [8000],
