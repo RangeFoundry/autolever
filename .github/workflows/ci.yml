@@ -84,8 +84,9 @@ jobs:
         working-directory: firmware
         env:
           PLATFORMIO_CORE_DIR: ${{ github.workspace }}/.pio-core
-      # the resolved library versions, to compare with a local build
-      - run: ../.venv/bin/pio pkg list -e stamplc -e bench
+      # the resolved library versions, to compare with a local build; also after a failed build
+      - if: ${{ !cancelled() }}
+        run: ../.venv/bin/pio pkg list -e stamplc -e bench
         working-directory: firmware
         env:
           PLATFORMIO_CORE_DIR: ${{ github.workspace }}/.pio-core
