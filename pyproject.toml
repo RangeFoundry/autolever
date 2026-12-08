@@ -46,6 +46,9 @@ omit = ["tests/*", ".venv/*"]
 # Floor (percent) a little below the measured value, lines and branches together; raise it when coverage rises.
 [tool.coverage.report]
 fail_under = 99
+# coverage.py rounds the total to this many decimals before it compares it with fail_under; 4 decimals keep
+# every total below the floor failing while lines and branches together stay under 20000
+precision = 4
 show_missing = true
 # thin entry point: main.py writes the file, build() is what the tests cover
 exclude_also = ["if __name__ == .__main__.:"]
