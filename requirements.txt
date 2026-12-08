@@ -487,7 +487,7 @@ mkdocs==1.6.1 \
     #   -r requirements.in
     #   mkdocs-buildguide
     #   mkdocs-material
-mkdocs-buildguide @ file:///home/dependabot/dependabot-updater/tmp/20261207-847-udfrgi/dependabot_20261207-847-mgdqyq/vendor/mkdocs_buildguide-0.1.6-py3-none-any.whl \
+./vendor/mkdocs_buildguide-0.1.6-py3-none-any.whl \
     --hash=sha256:148045dfdd1f926e7d0dcd48572c6fd3f957ee8e6d79becf76d7739ebabf963f
     # via -r requirements.in
 mkdocs-get-deps==0.2.2 \
