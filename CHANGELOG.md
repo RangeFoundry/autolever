@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/RangeFoundry/autolever/compare/v0.1.0...v0.1.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* board Tab order follows the drawn order on phones ([#2](https://github.com/RangeFoundry/autolever/issues/2)) ([3418330](https://github.com/RangeFoundry/autolever/commit/3418330898182ed0de295dc7744b0e100c7e952b))
+* **devcontainer:** download the Node build of the host architecture ([#19](https://github.com/RangeFoundry/autolever/issues/19)) ([44b6d00](https://github.com/RangeFoundry/autolever/commit/44b6d00824ee759947f50926fd714101b2aa8f1c))
+
 ## 0.1.0 (2026-12-02)
 
 
