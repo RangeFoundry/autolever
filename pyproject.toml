@@ -43,9 +43,9 @@ branch = true
 # tests are not measured; the browser check runs against the built site in its own CI step
 omit = ["tests/*", ".venv/*"]
 
-# Floor (percent) a little below the measured value, lines and branches together; raise it when coverage rises.
+# Floor (percent), lines and branches together, fixed at 80 by the handbook's Testing rules.
 [tool.coverage.report]
-fail_under = 99
+fail_under = 80
 # coverage.py rounds the total to this many decimals before it compares it with fail_under; 4 decimals keep
 # every total below the floor failing while lines and branches together stay under 20000
 precision = 4
