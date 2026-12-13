@@ -1,86 +1,30 @@
-name: Deploy to GitHub Pages
+name: Pages
 
-# One workflow builds both editions into one artifact, because a Pages deployment replaces the whole site: the root is
-# the latest release, built from its tag, and /next/ is main. Until a stable release exists the root is the main build too, so
-# the existing page addresses keep working (its canonical links point to /next/).
+# The shared Pages workflow of LandinHaus/workflows (templates/pages.yml). A pull request builds the site; a run after
+# the Release workflow and a manual run on main deploy the newest release at the root and main under /next/.
+# Needs the Pages source "GitHub Actions" and the github-pages environment limited to main.
 on:
-  push:
-    branches: [main]
-  release:
-    types: [published]
+  pull_request:
+  # The called workflow builds main and a release tag it looks up itself, and reads nothing of the Release run.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [Release]
+    types: [completed]
   workflow_dispatch:
 permissions: {}
+# A deploy is never canceled: a newer run waits, and a newer waiting run replaces an older one.
 concurrency:
-  group: pages
-  # a deployment that has started is not cancelled; a newer push waits for it
-  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  build:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - id: latest
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        run: |
-          tag=$(gh release list --repo "$REPO" --exclude-drafts --exclude-pre-releases --json tagName,isLatest \
-            --jq '.[] | select(.isLatest) | .tagName')
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          path: next
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: ${{ steps.latest.outputs.tag != '' }}
-        with:
-          ref: ${{ steps.latest.outputs.tag }}
-          path: stable
-          persist-credentials: false
-      # the header's repository facts come from the GitHub API at build time
-      - name: Build main
-        working-directory: next
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/next/
-        run: |
-          python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-          .venv/bin/mkdocs build --strict -d dist
-      - name: Build latest release
-        if: ${{ steps.latest.outputs.tag != '' }}
-        working-directory: stable
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-          .venv/bin/mkdocs build --strict -d dist
-      - name: Assemble site
-        env:
-          TAG: ${{ steps.latest.outputs.tag }}
-        run: |
-          mkdir -p _site/next
-          cp -R next/dist/. _site/next/
-          if [ -n "$TAG" ]; then
-            cp -R stable/dist/. _site/
-          else
-            cp -R next/dist/. _site/
-          fi
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: _site
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  pages:
+    permissions: { contents: read, pages: write, id-token: write }
+    uses: LandinHaus/workflows/.github/workflows/pages.yml@86300b7902e7b1c58418832c4fa886993492c97f # v0.5.0
+    with:
+      tag-pattern: '^v[0-9]+[.][0-9]+[.][0-9]+$'
+      # The build of main for /next/ gets SITE_NEXT=true; its canonical links then point to /next/.
+      build-command: |
+        python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+        if [ "${SITE_NEXT:-}" = true ]; then export SITE_URL=https://rangefoundry.github.io/autolever/next/; fi
+        .venv/bin/mkdocs build --strict
+      output: site
+      next-variable: SITE_NEXT
