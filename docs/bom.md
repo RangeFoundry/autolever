@@ -10,4 +10,8 @@ hide: [navigation, toc]
 
     --8<-- "safety.md"
 
+!!! warning "The rod clevis does not fit the adapter arm"
+
+    --8<-- "clevis.md"
+
 <div data-buildguide="bom"></div>

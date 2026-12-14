@@ -1,7 +1,6 @@
 # Every wire of the pneumatic press control, StamPLC edition (24 V DC only, no mains in the box; the StamPLC runs
 # the press: START/STOP and JOG are its front buttons, E-STOP cuts the valve supply). Single source of truth:
 # the wiring page (interactive board + wire lists) and the build checks read this file.
-# The relay edition (deprecated prototype) is in relay.yaml.
 #
 # parts: at = [x, y] on the board picture, size = [w, h], ports = terminals per side
 #        (left/right/top/bottom, in drawing order). The picture is not to scale.

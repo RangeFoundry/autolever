@@ -17,7 +17,7 @@ An air cylinder works the lever of your Lee APP press for sizing and decapping. 
 
 !!! warning "Status"
 
-    Nothing has been built yet, the printed parts are not on MakerWorld yet, details will change. The StamPLC firmware and wiring have passed their automated tests only; the bench check on the real unit is still open. The [relay edition](relay.md) is a deprecated prototype with four relays and a timer: do not start a new build from it.
+    Nothing has been built yet, the printed parts are not on MakerWorld yet, details will change. The StamPLC firmware and wiring have passed their automated tests only; the bench check on the real unit is still open.
 
 ## What it does
 
@@ -56,43 +56,16 @@ Check the printed handle adapter for cracks before each session.
 - Printed parts: handle adapter, control box and yellow E-STOP ring.
 - A computer with [PlatformIO](https://platformio.org/) to flash the StamPLC (project folder `firmware/` in the repository).
 
-## Print it
-
-All parts in PETG or ASA.
-
-| Part | Settings |
-|---|---|
-| Handle adapter | 6 walls, 40% infill |
-| Control box | 15–20% infill; the base and lid fit on a 256 mm bed |
-| E-STOP ring | Yellow |
-
 !!! danger "Safety"
 
     --8<-- "safety-short.md"
 
 ## Build it
 
-1. Print the parts and gather the components from the [BOM](bom.md).
-2. Mount the press, cylinder, valve and filter-regulator on a board. Clamp the handle adapter onto the press lever.
+1. Gather the components from the [BOM](bom.md).
+2. Print the parts and mount them on a board ([Print and mount](print.md)).
 3. Follow the [Wiring](wiring.md) and [Tubing](tubing.md) guides to connect everything.
-4. Flash the StamPLC, set the sensors and test at low pressure ([Flash and test it](#flash-and-test-it)).
-
-## Flash and test it
-
-Run the commands in `firmware/`, with the StamPLC on USB-C.
-
-1. Flash the bench image:
-
-        pio run -e bench -t upload
-
-    It shows BENCH and all eight inputs live, and A, B and C toggle relays 1, 2 and 3. All relays switch off by themselves once one has been on for 10 s, and while input 3 or 4 is off.
-
-2. Set the sensors with air disconnected: POWER on, move the rod by hand.
-3. Flash the press firmware:
-
-        pio run -e stamplc -t upload
-
-4. Test with air at 2 bar using JOG before trying START.
+4. Flash the StamPLC, set the sensors and test at low pressure ([Flash and test](flash.md)).
 
 ## Update it
 
@@ -113,7 +86,7 @@ If it does not go through:
 - **PlatformIO warns that it switched to `espota`.** That is expected.
 - **`autolever.local` is not found.** Use the address on the **Home** line. When Home shows `-`, join the StamPLC's own Wi-Fi (the **Wi-Fi** line) and use `192.168.4.1`.
 - **A firewall asks.** Allow it: the StamPLC connects back to your computer during the upload.
-- **The update fails or the press does not start.** USB-C stays the recovery path: flash the press firmware as in [Flash and test it](#flash-and-test-it).
+- **The update fails or the press does not start.** USB-C stays the recovery path: flash the press firmware as in [Flash and test](flash.md).
 
 <div class="change-it" markdown>
 
