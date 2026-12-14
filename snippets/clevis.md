@@ -1,0 +1,1 @@
+The arm of the printed handle adapter is 16 mm thick, but the slot of the Festo SG-M10x1,25 rod clevis in the BOM is only 10 mm wide: the arm does not fit the clevis. The adapter CAD is not fixed yet. Check the arm against your clevis before you print the adapter.

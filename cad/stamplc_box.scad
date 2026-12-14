@@ -82,7 +82,7 @@ rocker_z = 33;
 rocker_y = 30;            // on the left wall, cavity y
 
 // Wago 221 rack on the front wall, left to right: 24 V, 0 V, 0 V, E-STOP out, valve rail. The snap arms hold the
-// connector by the rim of its lever face; widths and heights as measured on the real parts (see the relay box).
+// connector by the rim of its lever face; widths and heights as measured on the real parts.
 wagos     = [29.7, 29.7, 29.7, 18.5, 18.5];
 wago_h    = [8.4, 8.4, 8.4, 8.3, 8.3];   // housing height = ledge depth from the wall
 arm_t     = 1.6;          // four 0.4 mm lines
