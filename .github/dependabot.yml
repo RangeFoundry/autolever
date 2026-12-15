@@ -1,24 +1,31 @@
+# Each group takes minor and patch updates only: a major opens its own pull request per dependency, so it gets its own
+# review and a failing major does not hold back the patches. Actions and pip set open-pull-requests-limit to 10 so open
+# majors do not block the weekly group pull request.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 10
     cooldown:
       default-days: 3
     groups:
       actions:
         patterns: ['*']
+        update-types: [minor, patch]
   - package-ecosystem: pip
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 10
     cooldown:
       default-days: 3
     groups:
       all:
         patterns:
           - '*'
+        update-types: [minor, patch]
   - package-ecosystem: docker
     directory: /.devcontainer
     schedule:
@@ -29,3 +36,4 @@ updates:
       all:
         patterns:
           - '*'
+        update-types: [minor, patch]
