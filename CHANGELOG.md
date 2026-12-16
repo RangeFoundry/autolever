@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/RangeFoundry/autolever/compare/v0.1.1...v0.2.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* **guide:** remove relay edition, add steps 2 and 4, flag clevis clash ([#32](https://github.com/RangeFoundry/autolever/issues/32))
+
+### Features
+
+* **guide:** remove relay edition, add steps 2 and 4, flag clevis clash ([#32](https://github.com/RangeFoundry/autolever/issues/32)) ([e3653a1](https://github.com/RangeFoundry/autolever/commit/e3653a1091fb7dbd370267c97c88aa54dd75c876))
+
 ## [0.1.1](https://github.com/RangeFoundry/autolever/compare/v0.1.0...v0.1.1) (2026-12-09)
 
 
