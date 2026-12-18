@@ -29,8 +29,6 @@ pnpm --dir site install && pnpm --dir site start
 
 Edit `data/*.yaml`, run `.venv/bin/python main.py` and commit both the YAML and the regenerated `data/buildguide.json`. Printable parts are in `cad/`, the firmware in `firmware/`.
 
-CI runs its own pull request checks (`ci.yml`, `pr-title.yml`), a deviation from the CI checklist in LandinHaus/workflows [`docs/ci-conventions.md`](https://github.com/LandinHaus/workflows/blob/main/docs/ci-conventions.md), which asks for its shared `gates.yml`. [RangeFoundry/.github#16](https://github.com/RangeFoundry/.github/issues/16) moves them to `gates.yml` after the docs pass.
-
 ## Community and license
 
 Built by reloaders for reloaders, with AI as a tool.

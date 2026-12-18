@@ -1,0 +1,6 @@
+# "look-alikes" in the firmware text.
+[files]
+extend-exclude = ["CHANGELOG.md"]
+
+[default.extend-words]
+alikes = "alikes"
