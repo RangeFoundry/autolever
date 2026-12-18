@@ -1,5 +1,5 @@
 """Writes data/buildguide.json (BuildGuide data format) from data/wiring.yaml and data/guide.yaml.
-Run after editing data/: python main.py. The MkDocs plugin checks the result at build time; CI fails when the committed file is stale.
+Run after editing data/: python main.py. The site build (site/) checks the result; CI fails when the committed file is stale.
 """
 import itertools
 import json
@@ -198,6 +198,7 @@ def build():
 
     g = load("guide.yaml")
     return {
+        "formatVersion": 1,
         "storage": "autolever-guide",
         "bom": {"note": "Feel free to substitute as required for local availability and cost. Cable and tube lengths are estimates. Each row carries one price estimate for its full quantity, in EUR including VAT, November 2026, without shipping, except rows converted from US prices (at about 0.9 EUR per USD), which exclude VAT and import costs. Prices change, and an estimate marked unverified is not taken from a listing: treat them as a guide, not a quote.",
                 "export": "autolever-bom.csv", "linkLabel": "MakerWorld",

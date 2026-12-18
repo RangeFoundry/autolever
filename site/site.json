@@ -1,0 +1,8 @@
+{
+  "title": "AutoLever",
+  "description": "An air cylinder works the lever of a Lee APP press, run by a 24 V StamPLC controller and two sensors. Parts, wiring and tubing.",
+  "url": "https://rangefoundry.github.io",
+  "baseUrl": "/autolever/",
+  "repo": "RangeFoundry/autolever",
+  "discord": "https://discord.gg/hUCSjDYNaa"
+}

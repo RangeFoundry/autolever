@@ -1,23 +1,32 @@
 ---
 title: Introduction
-hide: [navigation, toc]
+description: "An air cylinder works the lever of a Lee APP press, run by a 24 V StamPLC controller and two sensors. Parts, wiring and tubing."
+hide_table_of_contents: true
 ---
 
-<div class="hero-label">Pre-release, October 2026</div>
+import Link from '@docusaurus/Link'
+import Safety from './_snippets/safety.md'
+import SafetyShort from './_snippets/safety-short.md'
 
 # AutoLever: pneumatic drive for the Lee APP
 
-!!! danger "Safety"
+<div className="hero-label">Pre-release, October 2026</div>
 
-    --8<-- "safety.md"
+:::danger[Safety]
+
+<Safety />
+
+:::
 
 An air cylinder works the lever of your Lee APP press for sizing and decapping. START cycles it until you press START again; JOG cycles it only while you hold the button. An M5Stack StamPLC controller and two sensors run the sequence.
 
-[Start with the BOM](bom.md){ .md-button .md-button--primary } [Wiring](wiring.md){ .md-button }
+<Link className="button button--primary" to="/bom/">Start with the BOM</Link> <Link className="button button--secondary" to="/wiring/">Wiring</Link>
 
-!!! warning "Status"
+:::warning[Status]
 
-    Nothing has been built yet, the printed parts are not on MakerWorld yet, details will change. The StamPLC firmware and wiring have passed their automated tests only; the bench check on the real unit is still open.
+Nothing has been built yet, the printed parts are not on MakerWorld yet, details will change. The StamPLC firmware and wiring have passed their automated tests only; the bench check on the real unit is still open.
+
+:::
 
 ## What it does
 
@@ -56,9 +65,11 @@ Check the printed handle adapter for cracks before each session.
 - Printed parts: handle adapter, control box and yellow E-STOP ring.
 - A computer with [PlatformIO](https://platformio.org/) to flash the StamPLC (project folder `firmware/` in the repository).
 
-!!! danger "Safety"
+:::danger[Safety]
 
-    --8<-- "safety-short.md"
+<SafetyShort />
+
+:::
 
 ## Build it
 
@@ -88,14 +99,13 @@ If it does not go through:
 - **A firewall asks.** Allow it: the StamPLC connects back to your computer during the upload.
 - **The update fails or the press does not start.** USB-C stays the recovery path: flash the press firmware as in [Flash and test](flash.md).
 
-<div class="change-it" markdown>
-
 ## Change it
 
 Edit `data/*.yaml`, regenerate `data/buildguide.json` with `main.py` and commit both. Printable parts are in `cad/`.
 
-    python -m venv .venv && .venv/bin/pip install -r requirements.txt
-    .venv/bin/python main.py
-    .venv/bin/mkdocs serve
+```sh
+python -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python main.py
+pnpm --dir site install && pnpm --dir site start
+```
 
-</div>

@@ -43,7 +43,17 @@ jobs:
       - run: .venv/bin/pytest --cov --cov-report=term-missing --cov-report=xml:coverage.xml
       # data/buildguide.json is committed: it must match data/*.yaml
       - run: .venv/bin/python main.py && git diff --exit-code data/buildguide.json
-      - run: .venv/bin/mkdocs build --strict -d /tmp/www/autolever
+      # The site (site/): pnpm pinned by .github/pnpm/package-lock.json, Node from .nvmrc through pnpm, as pages.yml builds it
+      - name: pnpm
+        run: |
+          npm ci --prefix .github/pnpm --ignore-scripts --no-audit --no-fund
+          mkdir -p "$RUNNER_TEMP/pnpm/bin"
+          ln -sf "$PWD/.github/pnpm/node_modules/@pnpm/exe.linux-${RUNNER_ARCH,,}/pnpm" "$RUNNER_TEMP/pnpm/bin/pnpm"
+          echo "PNPM_HOME=$RUNNER_TEMP/pnpm" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/pnpm/bin" >> "$GITHUB_PATH"
+      - run: pnpm runtime set node "$(cat .nvmrc)" -g && pnpm --dir site install --frozen-lockfile --ignore-scripts
+      - run: pnpm --dir site test && pnpm --dir site typecheck
+      - run: pnpm --dir site build --out-dir /tmp/www/autolever
       - timeout-minutes: 7
         run: .github/scripts/retry-once.sh 180 .venv/bin/playwright install --with-deps chromium
       - run: |

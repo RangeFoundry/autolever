@@ -27,10 +27,16 @@ jobs:
     uses: LandinHaus/workflows/.github/workflows/pages.yml@03c846446f0cb835b9bcba0bf3ae56f07d11a2ad # v0.7.1
     with:
       tag-pattern: '^v[0-9]+[.][0-9]+[.][0-9]+$'
-      # The build of main for /next/ gets SITE_NEXT=true; its canonical links then point to /next/.
+      # The build of main for /next/ gets SITE_NEXT=true; site/docusaurus.config.ts then serves it under /autolever/next/.
+      # pnpm pinned by .github/pnpm/package-lock.json, Node from .nvmrc through pnpm.
       build-command: |
-        python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-        if [ "${SITE_NEXT:-}" = true ]; then export SITE_URL=https://rangefoundry.github.io/autolever/next/; fi
-        .venv/bin/mkdocs build --strict
-      output: site
+        export PNPM_HOME="$RUNNER_TEMP/pnpm"
+        export PATH="$PNPM_HOME/bin:$PATH"
+        npm ci --prefix .github/pnpm --ignore-scripts --no-audit --no-fund
+        mkdir -p "$PNPM_HOME/bin"
+        ln -sf "$PWD/.github/pnpm/node_modules/@pnpm/exe.linux-${RUNNER_ARCH,,}/pnpm" "$PNPM_HOME/bin/pnpm"
+        pnpm runtime set node "$(cat .nvmrc)" -g
+        pnpm --dir site install --frozen-lockfile --ignore-scripts
+        pnpm --dir site build
+      output: site/build
       next-variable: SITE_NEXT

@@ -1,0 +1,498 @@
+/* The AutoLever site on top of @rangefoundry/brand/autolever/autolever-theme.css: its tokens mapped to Docusaurus's
+   Infima, Pagefind and BuildGuide, and the few page elements of docs/. */
+:root[data-theme] {
+  --accent-tint: color-mix(in srgb, var(--accent), var(--page) 88%);
+  --ifm-font-family-base: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ifm-color-primary: var(--accent);
+  --ifm-color-primary-dark: color-mix(in srgb, var(--accent), #000 10%);
+  --ifm-color-primary-darker: color-mix(in srgb, var(--accent), #000 15%);
+  --ifm-color-primary-darkest: color-mix(in srgb, var(--accent), #000 30%);
+  --ifm-color-primary-light: color-mix(in srgb, var(--accent), #fff 10%);
+  --ifm-color-primary-lighter: color-mix(in srgb, var(--accent), #fff 15%);
+  --ifm-color-primary-lightest: color-mix(in srgb, var(--accent), #fff 30%);
+  --ifm-background-color: var(--page);
+  --ifm-background-surface-color: var(--surface);
+  --ifm-color-content: var(--ink);
+  --ifm-color-content-secondary: var(--muted);
+  --ifm-font-color-base: var(--ink);
+  --ifm-font-color-secondary: var(--muted);
+  --ifm-heading-color: var(--ink);
+  --ifm-link-color: var(--link);
+  --ifm-link-hover-color: var(--link-hover);
+  --ifm-color-emphasis-0: var(--page);
+  --ifm-color-emphasis-100: var(--surface);
+  --ifm-color-emphasis-200: var(--surface-alt);
+  --ifm-color-emphasis-300: var(--line);
+  --ifm-color-emphasis-400: color-mix(in srgb, var(--line), var(--control-line));
+  --ifm-color-emphasis-500: var(--control-line);
+  --ifm-color-emphasis-600: color-mix(in srgb, var(--control-line), var(--muted));
+  --ifm-color-emphasis-700: var(--muted);
+  --ifm-color-emphasis-800: color-mix(in srgb, var(--muted), var(--ink));
+  --ifm-color-emphasis-900: var(--ink);
+  --ifm-color-emphasis-1000: var(--ink);
+  --ifm-hover-overlay: var(--surface-alt);
+  --ifm-toc-border-color: var(--line);
+  --ifm-table-border-color: var(--line);
+  --ifm-table-stripe-background: var(--surface);
+  --ifm-code-background: var(--surface-alt);
+  --ifm-pre-background: var(--surface-alt);
+  --ifm-pre-color: var(--ink);
+  --ifm-navbar-background-color: var(--header-bg);
+  --ifm-navbar-link-color: var(--muted);
+  --ifm-navbar-link-hover-color: var(--header-ink);
+  --ifm-navbar-link-active-color: var(--header-ink);
+  --ifm-navbar-shadow: none;
+  --ifm-menu-color: var(--ink);
+  --ifm-menu-color-active: var(--link);
+  --ifm-footer-background-color: var(--header-bg);
+  --ifm-footer-color: var(--header-ink);
+  --ifm-footer-link-color: var(--header-ink);
+  --ifm-footer-link-hover-color: var(--link);
+  --ifm-footer-title-color: var(--header-ink);
+
+  /* the search modal (Pagefind's component UI) */
+  --pf-background: var(--page);
+  --pf-text: var(--ink);
+  --pf-text-secondary: var(--muted);
+  --pf-text-muted: var(--muted);
+  --pf-border: var(--line);
+  --pf-border-focus: var(--accent);
+  --pf-outline-focus: var(--accent);
+  --pf-hover: var(--surface-alt);
+  --pf-mark: var(--ink);
+  --pf-skeleton: var(--surface-alt);
+  --pf-skeleton-shine: var(--surface);
+  --pf-font: var(--ifm-font-family-base);
+}
+
+/* BuildGuide components sit on the page: no slab of their own (the expanded view and the sticky bar keep --ag-page as
+   an opaque fill); every other component color comes from the tokens, so none of BuildGuide's greens remain */
+html[data-theme] .ag-guide {
+  background: transparent;
+  --ag-font: var(--ifm-font-family-base);
+  --ag-page: var(--page);
+  --ag-ink: var(--ink);
+  --ag-muted: var(--muted);
+  --ag-text: var(--ink);
+  --ag-accent: var(--accent);
+  --ag-line: var(--line);
+  --ag-divider: var(--line);
+  --ag-detail-line: var(--line);
+  --ag-control-line: var(--control-line);
+  --ag-placeholder-line: var(--control-line);
+  --ag-swatch-line: var(--control-line);
+  --ag-control-ink: var(--ink);
+  --ag-control-hover: var(--surface-alt);
+  --ag-surface: var(--surface);
+  --ag-surface-soft: var(--surface-alt);
+  --ag-surface-head: var(--surface-alt);
+  --ag-surface-chip: var(--surface-alt);
+  --ag-primary: var(--accent);
+  --ag-primary-hover: var(--accent-hover);
+  --ag-done: var(--accent);
+  --ag-focus: var(--accent);
+  --ag-glow: var(--accent);
+  --ag-step-current-bg: var(--accent-tint);
+  --ag-step-current-line: var(--accent);
+  --ag-row-selected: var(--accent-tint);
+  --ag-row-selected-bar: var(--accent);
+  --ag-row-hover: var(--surface-alt);
+  --ag-bom-hover: var(--surface-alt);
+  --ag-row-arrow: var(--muted);
+  --ag-arrow: var(--muted);
+  --ag-error-bg: var(--warn-fill);
+  --ag-done-bg: var(--accent-tint);
+  /* the drawing's paper is light in both schemes: the light surface as a literal */
+  --ag-board-paper: #f6f8fc;
+}
+
+/* Dark scheme: the board panel, legend included, stays a light card around BuildGuide's light drawing. */
+html[data-theme="dark"] .ag-guide .ag-full-board {
+  color-scheme: light;
+  --ag-surface: #f6f8fc;
+  --ag-ink: #1d2130;
+  --ag-text: #1d2130;
+  --ag-muted: #555a6d;
+  --ag-line: #dcdfe9;
+  --ag-divider: #dcdfe9;
+  --ag-swatch-line: #7b7f91;
+  background: #f6f8fc;
+  color: #1d2130;
+}
+
+/* Board drawing: BuildGuide draws the done wire numbers on a green tint as an SVG attribute (buildguide-board.js);
+   CSS outranks it. The done numbers get the blue tint. A literal color: the drawing stays light in both schemes. */
+.ag-guide .ag-board-canvas rect[fill="#e1f7df"] {
+  fill: #d0ebff;
+}
+
+/* Links in running text are underlined, so they do not rely on color against the text around them */
+:is(.markdown, .not-found) :is(p, li, td) > a:not(.button) {
+  text-decoration: underline;
+}
+
+:is(.navbar, .markdown, .not-found, .menu, .pagination-nav, .footer, .breadcrumbs, .theme-doc-toc-mobile) :is(a, button):focus-visible,
+.markdown table:focus-visible,
+.tabs__item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:is(.navbar, .footer) a:focus-visible {
+  outline-color: var(--header-ink);
+}
+
+/* Navbar: a page-colored bar with a line under it, the wordmark as the title */
+.navbar {
+  --ifm-navbar-item-padding-vertical: 9px;
+  border-bottom: 1px solid var(--line);
+}
+
+.navbar__brand {
+  min-height: 44px;
+}
+
+.navbar__logo {
+  height: 40px;
+}
+
+.navbar .clean-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.menu__link {
+  min-height: 44px;
+  align-items: center;
+}
+
+/* the page links as tabs: the active one underlined in the accent */
+.navbar__items:not(.navbar__items--right) .navbar__link--active {
+  box-shadow: inset 0 -2px var(--accent);
+}
+
+/* The repository link (src/components/RepoWidget.tsx) is an outlined button: icon, name, release, stars and forks */
+/* the widget is a navbar item: Infima hides those below 997 px, where the menu shows it */
+@media (min-width: 997px) {
+  .navbar__items .repo-widget {
+    display: flex;
+    min-height: 44px;
+  }
+}
+
+.repo-widget {
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  max-width: 15rem;
+  padding: 4px 12px;
+  border: 1px solid var(--control-line);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+.repo-widget:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+  text-decoration: none;
+}
+
+.navbar-sidebar .repo-widget {
+  margin: 8px 12px;
+}
+
+.repo-widget svg {
+  display: block;
+  fill: currentColor;
+}
+
+.repo-widget__icon svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.repo-widget__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.repo-widget__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--ifm-font-weight-semibold);
+}
+
+.repo-widget__facts {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.repo-widget__facts li {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.repo-widget__facts svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+/* spoken label of a fact: the icon is hidden from assistive technology, the count alone says nothing */
+.repo-widget__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Search (src/theme/SearchBar.tsx): Pagefind's button and field 44 px high (its own rules outrank any selector, its
+   variables do not); the button on --surface like a field */
+:is(pagefind-modal-trigger, pagefind-modal) {
+  --pf-input-height: 44px;
+  --pf-border-radius: 10px;
+}
+
+pagefind-modal-trigger {
+  --pf-background: var(--surface);
+}
+
+/* The skip link, the breadcrumbs, the mobile "On this page" button and the tabs: 44 px targets */
+a[href$="__docusaurus_skipToContent_fallback"],
+.breadcrumbs__link,
+.theme-doc-toc-mobile > button,
+.tabs__item {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.theme-doc-toc-mobile > button {
+  display: flex;
+  width: 100%;
+}
+
+/* The current page in the sidebar and the breadcrumbs, and code in a link: the link color on the accent tint, which
+   keeps 4.5:1 in both schemes (on --surface-alt, Infima's choice through brand.css, it is 4.4:1 in light) */
+:root,
+html[data-theme] {
+  --ifm-menu-color-background-active: var(--accent-tint);
+  --ifm-breadcrumb-item-background-active: var(--accent-tint);
+}
+
+.markdown a code {
+  background-color: var(--accent-tint);
+}
+
+/* A link alone in a table cell is a 44 px target, links inside a sentence stay inline (WCAG 2.2 target size exception) */
+.markdown td > a:only-child {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* The pre-release label above the introduction's title and the step label above a build step's title */
+.hero-label,
+.step-label {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+
+/* Safety and the other warnings: amber panels, the only use of the warn tokens */
+.theme-admonition-danger,
+.theme-admonition-warning {
+  --ifm-alert-background-color: var(--warn-fill);
+  --ifm-alert-background-color-highlight: var(--surface-alt);
+  --ifm-alert-border-color: var(--warn-border);
+  --ifm-alert-foreground-color: var(--warn-body);
+}
+
+.theme-admonition-danger > :first-child,
+.theme-admonition-warning > :first-child {
+  color: var(--warn-text);
+}
+
+/* The two buttons of the introduction, 44 px tap targets */
+.button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0.5rem 0.5rem 0;
+}
+
+.button--primary {
+  --ifm-button-color: var(--on-accent);
+}
+
+/* The page links of the introduction's lists and the footer links: 44 px targets */
+:is(#what-it-does + ul, #build-it + ol) a,
+.footer__link-item {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* BuildGuide sets 9 to 11 px on labels, table heads and legends; 12 px is the floor here. The SVG drawing text scales
+   with the board and is out of reach of CSS. */
+html[data-theme] .ag-guide :is(.ag-steps small, .ag-board-toolbar label, .ag-board-legend, .ag-connection-detail small, .ag-wire-navigation, .ag-wire-row button, .ag-row-color, .ag-bom-table th, .ag-part-cell small, .ag-source-link, .ag-result-count, .ag-status, .ag-primary, .ag-progress-tools button) {
+  font-size: 12px;
+}
+
+/* Export, Import and Reset progress are 44 px high at every width, not only on phones */
+html[data-theme] .ag-guide .ag-progress-tools button {
+  min-height: 44px;
+}
+
+/* The board panel: a 16 px card, the drawing inside keeps its own colors; on paper no padding, so the 700 px print
+   board fits A4 */
+@media screen {
+  html[data-theme] .ag-guide .ag-full-board {
+    padding: 24px;
+    border-radius: 16px;
+  }
+}
+
+/* Component buttons: 10 px corners; Next and Export CSV filled in the accent color, Previous outlined */
+html[data-theme] .ag-guide :is(.ag-primary, .ag-quiet, .ag-steps button, .ag-board-controls button, .ag-board-toolbar select) {
+  border-radius: 10px;
+}
+
+html[data-theme] .ag-guide .ag-primary {
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+html[data-theme] .ag-guide .ag-quiet {
+  padding: 10px 15px;
+  border: 1px solid var(--control-line);
+  color: var(--ink);
+}
+
+/* Whole pixels: at a fractional height a zoomed board that a pinch or the zoom buttons left at its bottom edge keeps
+   the next swipe instead of handing it to the page. BuildGuide sets --ag-board-ratio from the board size. */
+@supports (height: round(down, 1cqw, 1px)) {
+  html[data-theme] .ag-guide:not(.ag-expanded) .ag-full-board {
+    container-type: inline-size;
+  }
+
+  html[data-theme] .ag-guide:not(.ag-expanded) .ag-board-canvas > div {
+    aspect-ratio: auto;
+    height: round(down, 100cqw / (var(--ag-board-ratio)), 1px);
+  }
+}
+
+/* Touch targets of at least 24 px: the tick boxes in the connection list, the detail and the BOM */
+html[data-theme] .ag-guide input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+}
+
+/* Fullscreen is the primary action of a board: filled in the accent color, and on phones (component narrower than
+   900 px) first, above the drawing, on its own row */
+html[data-theme] .ag-guide .ag-board-controls .ag-fullscreen-button {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+html[data-theme] .ag-guide .ag-board-controls .ag-fullscreen-button:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+@container (max-width: 899px) {
+  .ag-guide:not(.ag-expanded) .ag-work {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ag-guide:not(.ag-expanded) .ag-board-toolbar {
+    margin: 8px 0;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ag-guide:not(.ag-expanded) .ag-board-controls {
+    flex-wrap: wrap;
+  }
+
+  .ag-guide:not(.ag-expanded) .ag-board-controls .ag-fullscreen-button {
+    flex: 1 0 100%;
+  }
+
+  /* A control scrolled into view on focus stops above the sticky Previous/Next bar (56 px) and keeps its 4 px focus
+     ring clear of it */
+  .ag-guide .ag-work * {
+    scroll-margin-bottom: 60px;
+  }
+
+  /* 44 px touch targets for every button and the scope menu, the board controls 44 x 44 */
+  .ag-guide :is(.ag-primary, .ag-quiet, .ag-board-controls button, .ag-board-toolbar select, .ag-wire-row button, .ag-bom-tools select) {
+    min-height: 44px;
+  }
+
+  html[data-theme] .ag-guide .ag-board-controls button {
+    min-width: 44px;
+  }
+}
+
+/* Print: BuildGuide scales the boards to 700 px before printing; 10 mm margins leave 718 px on A4 and more on Letter */
+@page {
+  margin: 10mm;
+}
+
+@media print {
+  /* The warn fill and the board drawing keep their colors when the browser would drop backgrounds */
+  .theme-admonition-danger,
+  .ag-guide .ag-board-canvas {
+    print-color-adjust: exact;
+  }
+
+  .markdown :is(h1, h2, h3),
+  .ag-guide .ag-list-heading {
+    break-after: avoid;
+  }
+
+  .theme-admonition,
+  .ag-guide :is(.ag-full-board, .ag-wire-row) {
+    break-inside: avoid;
+  }
+
+  /* Controls: the home page buttons, the counters, the status line and the selected-connection panel. The tick boxes
+     of the BOM and the connection lists stay as a paper checklist. */
+  .markdown .button,
+  html[data-theme] .ag-guide :is(.ag-progress, .ag-result-count, .ag-status, .ag-connection-detail) {
+    display: none;
+  }
+
+  /* Links are underlined and external ones print their address, so they work on paper */
+  .markdown a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .markdown a[href^="http"]::after,
+  .ag-guide a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    overflow-wrap: anywhere;
+  }
+}
