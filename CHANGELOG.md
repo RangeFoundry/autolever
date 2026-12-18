@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/RangeFoundry/autolever/compare/v0.2.0...v0.2.1) (2026-12-18)
+
+
+### Documentation
+
+* move the site from MkDocs to Docusaurus, with logos from @rangefoundry/brand ([#51](https://github.com/RangeFoundry/autolever/issues/51)) ([2f82658](https://github.com/RangeFoundry/autolever/commit/2f826587315fc64c26f96aa2ebd84e3320c689b7))
+
 ## [0.2.0](https://github.com/RangeFoundry/autolever/compare/v0.1.1...v0.2.0) (2026-12-16)
 
 
