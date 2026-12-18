@@ -9,7 +9,14 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  # Light for a release pull request that changes only versions and changelogs: check, lint-python, firmware and
+  # devcontainer skip, and a skipped check reports success. Skipped on every other pull request and event.
+  release-pr:
+    permissions: { contents: read }
+    uses: LandinHaus/workflows/.github/workflows/release-pr.yml@7b6be3e759716fafd6e16b4a8994202bcf0a3959 # unreleased, LandinHaus/workflows#85
   check:
+    needs: release-pr
+    if: ${{ !cancelled() && needs.release-pr.outputs.light != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -38,6 +45,8 @@ jobs:
   # ruff and basedpyright from the hash-locked requirements-dev.txt. Rules are in pyproject.toml, the basedpyright
   # baseline in .basedpyright/baseline.json, the ruff baseline as noqa comments.
   lint-python:
+    needs: release-pr
+    if: ${{ !cancelled() && needs.release-pr.outputs.light != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -59,6 +68,8 @@ jobs:
   # PlatformIO from the hash-locked requirements-pio.txt; the ESP32 platform, toolchain and libraries are pinned in
   # firmware/platformio.ini and downloaded by the first run, so the cache key follows that file
   firmware:
+    needs: release-pr
+    if: ${{ !cancelled() && needs.release-pr.outputs.light != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -92,6 +103,8 @@ jobs:
           PLATFORMIO_CORE_DIR: ${{ github.workspace }}/.pio-core
   # builds the dev container image: its Playwright is the pin of requirements.in, so a breaking update fails here
   devcontainer:
+    needs: release-pr
+    if: ${{ !cancelled() && needs.release-pr.outputs.light != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
