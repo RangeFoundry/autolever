@@ -4,20 +4,24 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, reopened, synchronize]
   # a run in a week without merges, which also rebuilds the dev container image (see `devcontainer`)
   schedule:
     - cron: '37 4 * * 1'
 permissions: {}
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  # Light for a release pull request that changes only versions and changelogs: check, lint-python, firmware and
-  # devcontainer skip, and a skipped check reports success. Skipped on every other pull request and event.
+  # Light for a release pull request that changes only versions and changelogs: test, lint-python, firmware and
+  # devcontainer skip. Skipped on every other pull request and event.
   release-pr:
     permissions: { contents: read }
     uses: LandinHaus/workflows/.github/workflows/release-pr.yml@6e321159371bfeddf2718ba899ec216db65cdb5d # v0.13.2
-  check:
+  gates:
+    permissions: { contents: read, pull-requests: read }
+    uses: LandinHaus/workflows/.github/workflows/gates.yml@9dc07bb8bfc8eb37087a3ee9f9bc2ba8ec3aeca0 # v0.14.1
+  test:
     needs: release-pr
     if: ${{ !cancelled() && needs.release-pr.outputs.light != 'true' }}
     runs-on: ubuntu-24.04
@@ -25,13 +29,6 @@ jobs:
     permissions:
       contents: read
     steps:
-      # check is the required check: a failed release check (a version that does not increase, a changelog without
-      # its heading) fails it too
-      - name: Release pull request check
-        if: ${{ needs.release-pr.result == 'failure' }}
-        run: |
-          echo "::error::the job release-pr failed"
-          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -95,7 +92,7 @@ jobs:
           cache-dependency-path: requirements*.txt
       - run: python -m venv .venv
       - run: '.venv/bin/pip install --only-binary :all: --require-hashes -r requirements-dev.txt'
-      # basedpyright needs the project's dependencies to resolve imports; same install as the check job
+      # basedpyright needs the project's dependencies to resolve imports; same install as the test job
       - run: .venv/bin/pip install -r requirements.txt
       - run: .venv/bin/ruff check .
       - run: .venv/bin/basedpyright --pythonpath .venv/bin/python
@@ -164,30 +161,13 @@ jobs:
           echo "run=$run" >> "$GITHUB_OUTPUT"
       - if: steps.plan.outputs.run == 'true'
         run: docker build -f .devcontainer/Dockerfile .
-  workflows:
+  check:
+    if: always()
+    needs: [release-pr, gates, test, lint-python, firmware, devcontainer]
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions:
-      contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
-          persist-credentials: false
-      - name: actionlint
-        run: docker run --rm -v "$PWD:/repo" -w /repo docker.io/rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
-      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
-        with:
-          # bumped by hand like the actionlint image above: Dependabot updates the action, not this version
-          version: 1.33.1
-          advanced-security: false
-  dependency-review:
-    if: ${{ github.event_name == 'pull_request' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
-        with:
-          fail-on-severity: high
-          fail-on-scopes: runtime, development, unknown
+          jobs: ${{ toJSON(needs) }}
+          allowed-skips: ${{ needs.release-pr.outputs.light == 'true' && 'release-pr, test, lint-python, firmware, devcontainer' || 'release-pr' }}
