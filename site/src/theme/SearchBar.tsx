@@ -33,11 +33,16 @@ export default function SearchBar(): ReactNode {
     const pagefind = (window as { PagefindComponents?: Pagefind }).PagefindComponents
     if (base && pagefind && !pagefind.getInstanceManager().hasInstance('default'))
       pagefind.configureInstance('default', { bundlePath: `${base}pagefind/` })
-    // phone width (the navbar's breakpoint): the icon only, so the site title fits
-    const compact = matchMedia('(max-width: 996px)').matches ? ' compact' : ''
+    if (!box.current) return
+    // phone width (the navbar's breakpoint): the icon only, so the site title fits; it follows a resized window.
+    // Pagefind reads "true" and "false" on a change, an empty value as false.
+    const phone = matchMedia('(max-width: 996px)')
     // no shortcut hint: its keys are not in the button's name (WCAG 2.5.3); aria-keyshortcuts still names Ctrl+K
-    if (box.current)
-      box.current.innerHTML = `<pagefind-modal-trigger${compact} hide-shortcut></pagefind-modal-trigger>${modal}`
+    box.current.innerHTML = `<pagefind-modal-trigger compact="${phone.matches}" hide-shortcut></pagefind-modal-trigger>${modal}`
+    const trigger = box.current.firstElementChild
+    const fit = () => trigger?.setAttribute('compact', String(phone.matches))
+    phone.addEventListener('change', fit)
+    return () => phone.removeEventListener('change', fit)
   }, [])
   return <div ref={box} />
 }
