@@ -1,4 +1,7 @@
-site/
+site/node_modules/
+site/build/
+site/.docusaurus/
+.github/pnpm/node_modules/
 __pycache__/
 .venv/
 .playwright-mcp/

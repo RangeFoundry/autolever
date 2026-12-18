@@ -1,17 +1,26 @@
 ---
-hide: [navigation, toc]
+description: "The AutoLever parts list: tick each line as you gather it, and export it as CSV."
+hide_table_of_contents: true
 ---
 
-<div class="step-label">Build step 1 of 4</div>
+import BuildGuide from '@theme/BuildGuide'
+import Safety from './_snippets/safety.md'
+import Clevis from './_snippets/clevis.md'
 
 # BOM
 
-!!! danger "Safety"
+<div className="step-label">Build step 1 of 4</div>
 
-    --8<-- "safety.md"
+:::danger[Safety]
 
-!!! warning "The rod clevis does not fit the adapter arm"
+<Safety />
 
-    --8<-- "clevis.md"
+:::
 
-<div data-buildguide="bom"></div>
+:::warning[The rod clevis does not fit the adapter arm]
+
+<Clevis />
+
+:::
+
+<BuildGuide view="bom" />

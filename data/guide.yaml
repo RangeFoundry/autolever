@@ -1,4 +1,4 @@
-# Guide content: wiring notes, tubing steps and BOM. Wire endpoints live in wiring.yaml. The introduction is docs/index.md, the safety text snippets/.
+# Guide content: wiring notes, tubing steps and BOM. Wire endpoints live in wiring.yaml. The introduction is docs/index.md, the safety text docs/_snippets/.
 # makerworld: the model address of a printed part. Leave it empty until the model is published: the BOM then shows no link, and main.py lists the unset ones.
 wiring_notes:
   # one entry per wiring step id: do = the instruction, text = the details. main.py adds the connector line of each part

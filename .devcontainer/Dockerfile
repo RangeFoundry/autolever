@@ -5,7 +5,8 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 # The Python Playwright version below is the pin of requirements.in (build context: the repository root), which Dependabot updates.
 COPY requirements.in /tmp/requirements.in
 
-# Node 24 for the Playwright MCP server; each Playwright build installs its own Chromium.
+# Node 24 for the Playwright MCP server and the site (pnpm, as packageManager in site/package.json names it); each
+# Playwright build installs its own Chromium.
 RUN case $(dpkg --print-architecture) in \
       amd64) node_arch=x64 node_sha=fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6 ;; \
       arm64) node_arch=arm64 node_sha=6ad1325edbdb5649c379b75a237147a666c95d4f9ae8d340fef2d1575d289ad2 ;; \
@@ -15,7 +16,7 @@ RUN case $(dpkg --print-architecture) in \
  && echo "$node_sha  /tmp/node.tar.xz" | sha256sum -c - \
  && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 --exclude='*.md' --exclude=LICENSE \
  && rm /tmp/node.tar.xz \
- && npm install -g @playwright/mcp@0.0.83 \
+ && npm install -g @playwright/mcp@0.0.83 pnpm@12.25.1 \
  && node "$(npm root -g)/@playwright/mcp/node_modules/playwright/cli.js" install --with-deps chromium \
  && python -m venv /tmp/pw \
  && pin=$(grep -x 'playwright==[0-9.]*' /tmp/requirements.in) \

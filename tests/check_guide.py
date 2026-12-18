@@ -1,5 +1,5 @@
-"""Browser checks for the Markdown pages and their BuildGuide components. Requires Playwright + Chromium.
-Run against the built site served under /autolever/: python tests/check_guide.py http://127.0.0.1:8000/autolever
+"""Browser checks for the Docusaurus pages of docs/ and their BuildGuide components. Requires Playwright + Chromium.
+Run against the site built into /tmp/www/autolever and served from /tmp/www: python tests/check_guide.py http://127.0.0.1:8000/autolever
 """
 import csv  # noqa: I001
 import io
@@ -16,7 +16,6 @@ from playwright.sync_api import sync_playwright, expect
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 import main
-from tools.site_config import site_config
 
 # A wire with an unknown part or terminal fails with its number and end, not a bare KeyError.
 wiring_yaml=yaml.safe_load(Path(main.ROOT,'data/wiring.yaml').read_text(encoding='utf-8'))
@@ -42,6 +41,7 @@ let bg=[255,255,255];for(const n of chain)bg=over(num(getComputedStyle(n).backgr
 const a=lum(over(num(getComputedStyle(e,pseudo).color),bg)),b=lum(bg);
 return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)}"""
 
+SITE=json.loads(Path(main.ROOT,'site/site.json').read_text(encoding='utf-8'))
 BASE=(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8000').rstrip('/')
 PAGES=['','bom/','print/','wiring/','tubing/','flash/']
 NAMES=['Introduction','BOM','Print and mount','Wiring','Tubing','Flash and test']
@@ -50,7 +50,7 @@ STEP={'bom/':1,'print/':2,'wiring/':3,'tubing/':3,'flash/':4}   # build step of 
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
     errors=[];missing=[];external=[]  # noqa: E702
-    # Material keeps the palette it saved in a context, so a colour scheme under test gets a fresh context.
+    # Docusaurus keeps the scheme it saved in a context, so a colour scheme under test gets a fresh context.
     def open_page(**options):
         context=browser.new_context(**{'viewport':{'width':1440,'height':1000},**options})
         context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(BASE) else r.abort())
@@ -61,47 +61,50 @@ with sync_playwright() as p:
         page.on('request',lambda r:external.append(r.url) if r.url.startswith(('http://','https://')) and not r.url.startswith(BASE) else None)
         return page
     def scheme_is(scheme):
-        expect(page.locator('body')).to_have_attribute('data-md-color-scheme','slate' if scheme=='dark' else 'default')
+        expect(page.locator('html')).to_have_attribute('data-theme',scheme)
     page=open_page(accept_downloads=True)
     def go(path=''):
         page.goto(BASE+'/'+path,wait_until='domcontentloaded')
         expect(page.locator('.ag-guide' if path.split('#')[0] in COMPONENT else 'main h1')).to_be_visible()
     def ready():
         expect(page.locator('.ag-board-canvas')).to_have_attribute('data-ready','true')
-    # Link preview meta on every page, with the card URL built from site_url; the card is a 1200 x 630 PNG that says nothing beyond the site title and description.
-    config=site_config()
-    origin=urlparse(config['site_url'])
-    card=f'{origin.scheme}://{origin.netloc}'+urlparse(BASE).path+'/assets/social-card.png'
+    # Link preview meta on every page, with the card URL built from the site URL; the card is the 1280 x 640 AutoLever image of @rangefoundry/brand.
+    card=SITE['url']+urlparse(BASE).path+'/autolever-light-1280x640.png'
+    descriptions=[]
     for path in [*PAGES,'404.html']:
-        tags=dict(re.findall(r'<meta (?:property|name)="((?:og|twitter):[\w:]+)" content="([^"]*)"',page.request.get(BASE+'/'+path).text()))
+        tags=dict(re.findall(r'<meta [^>]*?(?:property|name)="((?:og|twitter):[\w:]+|description)" content="([^"]*)"',page.request.get(BASE+'/'+path).text()))
         assert tags['og:image']==tags['twitter:image']==card,path
-        assert tags['og:description']==tags['twitter:description']==config['site_description'],path
-        assert tags['og:title']==tags['twitter:title'],path
-        assert tags['og:title'].endswith(config['site_name']),path
-        assert (tags['og:image:width'],tags['og:image:height'],tags['twitter:card'])==('1200','630','summary_large_image'),path
-    image=page.request.get(BASE+'/assets/social-card.png')
+        assert tags['og:title'].endswith(SITE['title']),path
+        assert (tags['og:image:width'],tags['og:image:height'],tags['twitter:card'])==('1280','640','summary_large_image'),path
+        if path!='404.html':   # each page says what it holds, the introduction what the project is
+            assert tags['og:description']==tags['description'],path
+            assert len(tags['description'])>=40,path
+            descriptions.append(tags['description'])
+    assert descriptions[0]==SITE['description'],descriptions
+    assert len(set(descriptions))==len(PAGES),descriptions
+    image=page.request.get(card.replace(SITE['url']+urlparse(BASE).path,BASE))
     assert image.status==200
     assert image.body()[:8]==b'\x89PNG\r\n\x1a\n'
-    assert struct.unpack('>II',image.body()[16:24])==(1200,630)
+    assert struct.unpack('>II',image.body()[16:24])==(1280,640)
     go('wiring/')
-    data=json.loads(page.locator('#guide-data').text_content())
+    data=page.request.get(BASE+'/assets/buildguide/guide.json').json()
     wiring,tubing,bom=data['boards']['wiring']['steps'],data['boards']['tubing']['steps'],data['bom']['items']
-    assert sorted(data)==['boards','bom','storage'],sorted(data)   # components only: no pages, intro, brand or warning
+    assert sorted(data)==['boards','bom','formatVersion','storage'],sorted(data)   # components only: no pages, intro, brand or warning
     index=Path(__file__).parent.parent.joinpath('docs/index.md').read_text(encoding='utf-8')
-    # The introduction is plain Markdown: title, lead and sections of docs/index.md.
+    # The introduction is plain Markdown: title, lead and sections of docs/index.md; the sidebar lists the six pages in build order.
     go()
     expect(page.locator('main h1')).to_have_text(re.search(r'^# (.+)$',index,re.M)[1])
     expect(page.locator('main h2')).to_have_text(re.findall(r'^## (.+)$',index,re.M))
-    expect(page.locator('.md-content__inner > p').first).to_contain_text('Lee APP')
+    expect(page.locator('.markdown > p').first).to_contain_text('Lee APP')
     expect(page.locator('.ag-guide')).to_have_count(0)
-    expect(page.locator('.md-tabs__link')).to_have_text(NAMES)
-    # The safety admonition sits under the title on every page, without exact figures: full text on the introduction and BOM, short with a link on the other step pages.
+    expect(page.locator('.theme-doc-sidebar-menu .menu__link')).to_have_text(NAMES)
+    # The safety admonition sits under the title and its label on every page, without exact figures: full text on the introduction and BOM, short with a link on the other step pages.
     for path in PAGES:
         full=path in ('','bom/')
         go(path)
-        warning=page.locator('main h1 + .admonition.danger')
+        warning=page.locator('.markdown > header + div + .theme-admonition-danger')
         expect(warning).to_have_count(1)
-        expect(warning.locator('.admonition-title')).to_have_text('Safety')
+        expect(warning.locator('[class*=admonitionHeading]')).to_have_text('Safety')
         expect(warning).to_contain_text('E-STOP is not a safety-rated')
         expect(warning).not_to_contain_text(re.compile(r'\d+ ?(N|bar)\b'))
         if full:
@@ -109,29 +112,29 @@ with sync_playwright() as p:
             expect(warning.locator('a')).to_have_count(0)
         else:
             expect(warning).not_to_contain_text('Household electricity')
-            expect(warning.locator('a')).to_have_attribute('href','../')
-        # The build step pages carry the step label of the numbered steps on the introduction above the title.
-        label=page.locator('main .step-label + h1')
+            expect(warning.locator('a')).to_have_attribute('href',urlparse(BASE).path+'/')
+        # The build step pages carry the step label of the numbered steps on the introduction under the title.
+        label=page.locator('.markdown > header + .step-label')
         if path in STEP:
             expect(label).to_have_count(1)
             expect(page.locator('main .step-label')).to_have_text(f"Build step {STEP[path]} of 4")
         else:
             expect(label).to_have_count(0)
-    # The header title is not cut off on a phone; every page ends with the repository, Discord and license links and previous and next links.
+    # The wordmark in the header is not cut off on a phone; every page ends with previous and next links and the repository, Discord and license links.
     phone=browser.new_page(viewport={'width':390,'height':844})
     for i,path in enumerate(PAGES):
         phone.goto(BASE+'/'+path,wait_until='domcontentloaded')
-        title=phone.locator('.md-header__title .md-ellipsis').first
-        assert title.evaluate('e=>e.scrollWidth<=e.clientWidth'),path
-        assert title.inner_text().strip()=='AutoLever',path
+        brand=phone.locator('.navbar__inner .navbar__brand')
+        assert brand.evaluate('e=>e.scrollWidth<=e.clientWidth&&e.getBoundingClientRect().right<=innerWidth'),path
+        expect(brand.get_by_role('img')).to_have_attribute('alt','AutoLever')
         assert phone.title().endswith('AutoLever'),path
-        footer=phone.locator('.md-footer')
-        expect(footer.locator('.md-copyright a').first).to_have_attribute('href','https://github.com/RangeFoundry/autolever')
-        expect(footer.locator('.md-copyright a')).to_have_text(['Repository','Discord','Licenses','Material for MkDocs'])
+        footer=phone.locator('footer')
+        expect(footer.locator('a').first).to_have_attribute('href','https://github.com/RangeFoundry/autolever')
+        expect(footer.locator('a')).to_have_text(['Repository','Discord','Licenses'])
         expect(footer.get_by_role('link',name='Discord')).to_have_attribute('href',re.compile(r'^https://discord\.gg/\w+$'))
         expect(footer.get_by_role('link',name='Licenses')).to_have_attribute('href','https://github.com/RangeFoundry/autolever#community-and-license')
         for side,j in [('prev',i-1),('next',i+1)]:
-            link=footer.locator(f'.md-footer__link--{side} .md-footer__title')
+            link=phone.locator(f'.pagination-nav__link--{side} .pagination-nav__label')
             if 0<=j<len(NAMES):
                 expect(link).to_contain_text(NAMES[j])
             else:
@@ -139,17 +142,17 @@ with sync_playwright() as p:
     # The 404 has one sentence with links to the Introduction and the BOM, under the base path.
     phone.goto(BASE+'/404.html',wait_until='domcontentloaded')
     expect(phone.locator('main h1')).to_have_text('Page not found')
-    expect(phone.locator('main .md-content__inner > p')).to_have_count(1)
-    expect(phone.locator('main .md-content__inner > p a')).to_have_text(['Introduction','BOM'])
-    assert phone.locator('main .md-content__inner > p a').evaluate_all('l=>l.map(a=>new URL(a.href).pathname)')==[urlparse(BASE).path+'/',urlparse(BASE).path+'/bom/']
+    expect(phone.locator('.not-found > p')).to_have_count(1)
+    expect(phone.locator('.not-found > p a')).to_have_text(['Introduction','BOM'])
+    assert phone.locator('.not-found > p a').evaluate_all('l=>l.map(a=>new URL(a.href).pathname)')==[urlparse(BASE).path+'/',urlparse(BASE).path+'/bom/']
     phone.close()
     # Real page navigation, reload and browser back preserve the destination.
     for name,slug in [('BOM','bom'),('Wiring','wiring'),('Tubing','tubing')]:
-        page.locator('.md-tabs').get_by_role('link',name=name,exact=True).click()
+        page.locator('.theme-doc-sidebar-menu').get_by_role('link',name=name,exact=True).click()
         expect(page).to_have_url(BASE+'/'+slug+'/')
         page.reload(wait_until='domcontentloaded')
         expect(page.locator('main h1')).to_have_text(name)
-        expect(page.locator('.admonition.danger')).to_be_visible()
+        expect(page.locator('.theme-admonition-danger')).to_be_visible()
     page.go_back(wait_until='domcontentloaded')
     expect(page.locator('main h1')).to_have_text('Wiring')
     # Every board connection matches the validated source, with no extra diode wires.
@@ -163,7 +166,7 @@ with sync_playwright() as p:
     # The BOM and the print page warn, right below the safety text, that the rod clevis does not fit the printed adapter arm.
     for path in ('bom/','print/'):
         go(path)
-        clevis=page.locator('main h1 + .admonition.danger + .admonition.warning')
+        clevis=page.locator('.markdown > header + div + .theme-admonition-danger + .theme-admonition-warning')
         expect(clevis).to_contain_text('16 mm')
         expect(clevis).to_contain_text('SG-M10x1,25')
     # Each wiring step shows its own note, and the note changes with the step; a hazard note shows its level word and style.
@@ -286,9 +289,9 @@ with sync_playwright() as p:
     expect(page.locator('tbody a', has_text='MakerWorld')).to_have_count(sum('link' in row for row in bom))
     page.locator('[data-role=search]').fill('')
     main_page=page
-    # No sideways scroll at 390 px, and every tap target a user can reach in the header, the tabs, the footer, the home buttons and the card links is 44 px high, on a phone and on a desktop, light and dark.
+    # No sideways scroll at 390 px, and every tap target a user can reach in the header, the sidebar, the footer, the home buttons and the card links is 44 px high, on a phone and on a desktop, light and dark.
     views:list[tuple[int,Literal['light','dark']]]=[(390,'light'),(390,'dark'),(1440,'light'),(1440,'dark')]
-    TARGETS="""[...document.querySelectorAll('.md-header :is(a, button, label, input), .md-tabs a, .md-footer a, .md-typeset .md-button, :is(h2#what-it-does + ul, h2#build-it + ol) a')]
+    TARGETS="""[...document.querySelectorAll('.navbar :is(a, button, input), .theme-doc-sidebar-menu a, .pagination-nav a, footer a, .markdown .button, :is(h2#what-it-does + ul, h2#build-it + ol) a')]
         .filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height&&getComputedStyle(e).pointerEvents!='none'&&e.checkVisibility({opacityProperty:true,visibilityProperty:true})})
         .map(e=>[e.tagName,e.className||e.textContent.trim(),Math.round(e.getBoundingClientRect().height)]).filter(t=>t[2]<44)"""
     for width,scheme in views:
@@ -418,7 +421,7 @@ with sync_playwright() as p:
         for hidden in ['.ag-progress','.ag-status','.ag-result-count','.ag-connection-detail','.ag-board-toolbar']:
             expect(page.locator(hidden)).to_be_hidden()
         expect(page.locator('main h1')).to_have_css('color','rgb(22, 35, 58)')
-        expect(page.locator('main h1 + .admonition.danger')).to_be_visible()
+        expect(page.locator('.markdown > header + div + .theme-admonition-danger')).to_be_visible()
     page.context.close()
     # Self-hosted search under the base path: opens, finds a word of the introduction, links stay under the prefix; on a phone and on a desktop, light and dark, the controls are 24 px or more with text contrast of 4.5:1 or more.
     for width,scheme in views:
@@ -428,23 +431,22 @@ with sync_playwright() as p:
             for selector in ['.step-label','.ag-progress','.ag-primary']:
                 ratio=page.evaluate(CONTRAST,[selector,None])
                 assert ratio>=4.5,(width,scheme,selector,ratio)
-        toggle=page.locator('label.md-header__button[for=__search]')
-        if width<500:
-            expect(toggle).to_be_visible()
-            assert toggle.evaluate('e=>e.offsetWidth>=24&&e.offsetHeight>=24'),(width,scheme)
-            assert page.evaluate(CONTRAST,['label.md-header__button[for=__search]',None])>=4.5,(width,scheme,'toggle')
-            toggle.click()
-        # before the click (on a desktop Material fades the placeholder out once the search is open), after its colour transition from the page load
-        page.wait_for_function(f"({CONTRAST})(['.md-search__input','::placeholder'])>=4.5",timeout=2000)
-        field=page.locator('.md-search__input')
-        field.click()
+        trigger=page.locator('.pf-trigger-btn')
+        expect(trigger).to_be_visible()
+        assert trigger.evaluate('e=>e.offsetWidth>=24&&e.offsetHeight>=24'),(width,scheme)
+        assert page.evaluate(CONTRAST,['.pf-trigger-btn',None])>=4.5,(width,scheme,'search button')
+        trigger.click()
+        field=page.locator('.pf-input')
+        page.wait_for_function(f"({CONTRAST})(['.pf-input','::placeholder'])>=4.5",timeout=2000)
         field.press_sequentially('clevis')  # the search listens to key events, fill() sends none
-        link=page.locator('.md-search-result__link').first
+        link=page.locator('.pf-result-link').first
         expect(link).to_be_visible()
         assert link.evaluate('a=>a.pathname').startswith(urlparse(BASE).path+'/'),(width,scheme)
-        reset=page.locator('.md-search__options > button')
-        page.wait_for_function('e=>e.getBoundingClientRect().width>=24&&getComputedStyle(e).opacity==1',arg=reset.element_handle())  # the icon grows during its transition
-        for selector in ['.md-search__input','.md-search__options > button','.md-search-result__meta','.md-search-result__link','.md-search-result mark']:
+        found=page.locator('.pf-result-link').evaluate_all('l=>l.map(a=>a.pathname)')
+        assert set(found)<={urlparse(BASE).path+'/'+p for p in PAGES},('a search result outside the six pages',found)
+        clear=page.locator('.pf-input-clear')
+        page.wait_for_function('e=>e.getBoundingClientRect().width>=24&&getComputedStyle(e).opacity==1',arg=clear.element_handle())
+        for selector in ['.pf-input','.pf-input-clear','.pf-result-link','.pf-result-excerpt','.pf-result-excerpt mark']:
             ratio=page.evaluate(CONTRAST,[selector,None])
             assert ratio>=4.5,(width,scheme,selector,ratio)
         link.click()

@@ -1,15 +1,21 @@
 ---
-hide: [navigation, toc]
+description: "Wire the AutoLever control box one connection at a time on an interactive board."
+hide_table_of_contents: true
 ---
 
-<div class="step-label">Build step 3 of 4</div>
+import BuildGuide from '@theme/BuildGuide'
+import SafetyShort from './_snippets/safety-short.md'
 
 # Wiring
 
-!!! danger "Safety"
+<div className="step-label">Build step 3 of 4</div>
 
-    --8<-- "safety-short.md"
+:::danger[Safety]
 
-    The full warning is on the [introduction page](index.md).
+<SafetyShort />
 
-<div data-buildguide="board" data-board="wiring"></div>
+The full warning is on the [introduction page](index.md).
+
+:::
+
+<BuildGuide view="board" board="wiring" />

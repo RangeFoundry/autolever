@@ -1,20 +1,28 @@
 ---
-hide: [navigation, toc]
+description: "Print the AutoLever handle adapter, control box and E-STOP ring, and mount the parts on a board."
+hide_table_of_contents: true
 ---
 
-<div class="step-label">Build step 2 of 4</div>
+import SafetyShort from './_snippets/safety-short.md'
+import Clevis from './_snippets/clevis.md'
 
 # Print and mount
 
-!!! danger "Safety"
+<div className="step-label">Build step 2 of 4</div>
 
-    --8<-- "safety-short.md"
+:::danger[Safety]
 
-    The full warning is on the [introduction page](index.md).
+<SafetyShort />
 
-!!! warning "The rod clevis does not fit the adapter arm"
+The full warning is on the [introduction page](index.md).
 
-    --8<-- "clevis.md"
+:::
+
+:::warning[The rod clevis does not fit the adapter arm]
+
+<Clevis />
+
+:::
 
 ## Print the parts
 
