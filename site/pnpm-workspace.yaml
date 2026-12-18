@@ -1,3 +1,4 @@
 # Versions with the fix for a security advisory of a transitive dependency.
 overrides:
   "@docusaurus/core>tinypool": ^2.1.2
+  websocket-driver: ^0.8.3
