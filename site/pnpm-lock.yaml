@@ -208,8 +208,8 @@ importers:
         specifier: 4.0.0
         version: 4.0.0(@docusaurus/core@3.10.2(@mdx-js/react@3.1.1(@types/react@19.3.4)(react@19.3.1))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(debug@4.4.3(supports-color@8.1.1))(html-minifier-terser@7.2.0)(postcss@8.5.35)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)(svgo@3.3.5)(typescript@7.0.2))(react@19.3.1)(webpack@5.113.0(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.35))(csso@5.0.5)(html-minifier-terser@7.2.0)(postcss@8.5.35)(svgo@3.3.5))
       '@rangefoundry/brand':
-        specifier: github:RangeFoundry/brand#v2.1.0
-        version: https://codeload.github.com/RangeFoundry/brand/tar.gz/13f757b557285179cdaa066b3e76ea50a280621c
+        specifier: 3.0.0
+        version: 3.0.0
       pagefind:
         specifier: 1.6.0
         version: 1.6.0
@@ -1522,9 +1522,8 @@ packages:
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
 
-  '@rangefoundry/brand@https://codeload.github.com/RangeFoundry/brand/tar.gz/13f757b557285179cdaa066b3e76ea50a280621c':
-    resolution: {gitHosted: true, integrity: sha512-lp8AnUS+ZvX2mHDIv395D6d4VrKy3MIz1Sm6+gHZkwKEeuAEuXb+DIqAmbWDyQ3ZQ0gF1RbddMVhLsSvL2/Uqw==, tarball: https://codeload.github.com/RangeFoundry/brand/tar.gz/13f757b557285179cdaa066b3e76ea50a280621c}
-    version: 2.1.0
+  '@rangefoundry/brand@3.0.0':
+    resolution: {integrity: sha512-RwRjssES6DNN7EjdRQiaIAkk+vIPIoPDw0md6qOxFlLeHdJpZsh6SPmit7S2XrrnKKpLua0iSfDhLaAvtej9vA==}
 
   '@sideway/address@4.1.5':
     resolution: {integrity: sha512-IqO/DUQHUkPeixNQ8n0JA6102hT9CmaljNTPmQ1u8MEhBo/R4Q8eKLN/vGZxuebwOroDB4cbpjheD4+/sKFK4Q==}
@@ -7322,7 +7321,7 @@ snapshots:
 
   '@polka/url@1.0.0-next.29': {}
 
-  '@rangefoundry/brand@https://codeload.github.com/RangeFoundry/brand/tar.gz/13f757b557285179cdaa066b3e76ea50a280621c': {}
+  '@rangefoundry/brand@3.0.0': {}
 
   '@sideway/address@4.1.5':
     dependencies:

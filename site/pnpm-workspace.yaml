@@ -1,3 +1,7 @@
+# Our own package at the one version that may install before pnpm's release age, removed once it is old enough.
+minimumReleaseAgeExclude:
+  - "@rangefoundry/brand@3.0.0"
+
 # Versions with the fix for a security advisory of a transitive dependency, as RangeFoundry/workbench sets them.
 overrides:
   "@docusaurus/core>tinypool": ^2.1.2
