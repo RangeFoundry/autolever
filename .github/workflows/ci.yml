@@ -4,6 +4,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # a run in a week without merges, which also rebuilds the dev container image (see `devcontainer`)
+  schedule:
+    - cron: '37 4 * * 1'
 permissions: {}
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -32,6 +35,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles('requirements*.txt') }}
+          restore-keys: pip-${{ runner.os }}-
       - run: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
       # pytest and pytest-cov from the hash-locked requirements-dev.txt; the floor is fail_under in pyproject.toml
       - run: '.venv/bin/pip install --only-binary :all: --require-hashes -r requirements-dev.txt'
@@ -51,7 +59,14 @@ jobs:
           ln -sf "$PWD/.github/pnpm/node_modules/@pnpm/exe.linux-${RUNNER_ARCH,,}/pnpm" "$RUNNER_TEMP/pnpm/bin/pnpm"
           echo "PNPM_HOME=$RUNNER_TEMP/pnpm" >> "$GITHUB_ENV"
           echo "$RUNNER_TEMP/pnpm/bin" >> "$GITHUB_PATH"
-      - run: pnpm runtime set node "$(cat .nvmrc)" -g && pnpm --dir site install --frozen-lockfile --ignore-scripts
+      - run: pnpm runtime set node "$(cat .nvmrc)" -g && echo "store=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+        id: store
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.store.outputs.store }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('site/pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ runner.os }}-
+      - run: pnpm --dir site install --frozen-lockfile --ignore-scripts
       - run: pnpm --dir site test && pnpm --dir site typecheck
       - run: pnpm --dir site build --out-dir /tmp/www/autolever
       - timeout-minutes: 7
@@ -76,6 +91,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements*.txt
       - run: python -m venv .venv
       - run: '.venv/bin/pip install --only-binary :all: --require-hashes -r requirements-dev.txt'
       # basedpyright needs the project's dependencies to resolve imports; same install as the check job
@@ -118,7 +135,9 @@ jobs:
         working-directory: firmware
         env:
           PLATFORMIO_CORE_DIR: ${{ github.workspace }}/.pio-core
-  # builds the dev container image: its Playwright is the pin of requirements.in, so a breaking update fails here
+  # builds the dev container image: its Playwright is the pin of requirements.in, so a breaking update fails here. A
+  # pull request builds it only when it changes the image's inputs (a git error builds it); main and the weekly run
+  # always do.
   devcontainer:
     needs: release-pr
     if: ${{ !cancelled() && needs.release-pr.outputs.light != 'true' }}
@@ -129,8 +148,22 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # the base commit of a pull request must be present for the file list
+          fetch-depth: 0
           persist-credentials: false
-      - run: docker build -f .devcontainer/Dockerfile .
+      - id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          run=true
+          if [ "$EVENT_NAME" = pull_request ]; then
+            changed=$(git diff --name-only "$BASE_SHA" HEAD -- .devcontainer requirements.in .github/workflows/ci.yml) || changed=doubt
+            [ -n "$changed" ] || run=false
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+      - if: steps.plan.outputs.run == 'true'
+        run: docker build -f .devcontainer/Dockerfile .
   workflows:
     runs-on: ubuntu-latest
     timeout-minutes: 5
