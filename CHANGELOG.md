@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/RangeFoundry/autolever/compare/v0.2.1...v0.2.2) (2026-12-18)
+
+
+### Documentation
+
+* write down the CI deviations from the shared checklist ([#58](https://github.com/RangeFoundry/autolever/issues/58)) ([b41fe05](https://github.com/RangeFoundry/autolever/commit/b41fe057f6668bee59e289d52a373696796bc7cc))
+
 ## [0.2.1](https://github.com/RangeFoundry/autolever/compare/v0.2.0...v0.2.1) (2026-12-18)
 
 
