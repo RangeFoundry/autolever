@@ -1,4 +1,4 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RangeFoundry/brand/v2.1.0/autolever/autolever-dark.svg"><img src="https://raw.githubusercontent.com/RangeFoundry/brand/v2.1.0/autolever/autolever-light.svg" width="320" alt="AutoLever"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RangeFoundry/brand/v3.0.0/autolever/autolever-dark.svg"><img src="https://raw.githubusercontent.com/RangeFoundry/brand/v3.0.0/autolever/autolever-light.svg" width="320" alt="AutoLever"></picture></p>
 
 # AutoLever
 
