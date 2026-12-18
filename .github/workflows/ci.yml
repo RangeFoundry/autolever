@@ -13,7 +13,7 @@ jobs:
   # devcontainer skip, and a skipped check reports success. Skipped on every other pull request and event.
   release-pr:
     permissions: { contents: read }
-    uses: LandinHaus/workflows/.github/workflows/release-pr.yml@7b6be3e759716fafd6e16b4a8994202bcf0a3959 # unreleased, LandinHaus/workflows#85
+    uses: LandinHaus/workflows/.github/workflows/release-pr.yml@bc1b8fa7cb02006ee6b4eafde763e1d8b402ff38 # v0.13.0
   check:
     needs: release-pr
     if: ${{ !cancelled() && needs.release-pr.outputs.light != 'true' }}
@@ -22,6 +22,13 @@ jobs:
     permissions:
       contents: read
     steps:
+      # check is the required check: a failed release check (a version that does not increase, a changelog without
+      # its heading) fails it too
+      - name: Release pull request check
+        if: ${{ needs.release-pr.result == 'failure' }}
+        run: |
+          echo "::error::the job release-pr failed"
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
